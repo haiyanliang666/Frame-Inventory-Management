@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Login | Frame Inventory{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+    <form class="form-panel auth-panel" method="post">
+        <div>
+            <h1>Login</h1>
+            <p>Use your organization account to access inventory and sales.</p>
+        </div>
+        <label>
+            <span>Email</span>
+            <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label>
+            <span>Password</span>
+            <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <div class="form-actions">
+            <button class="button primary" type="submit">Login</button>
+            <a class="button quiet" href="{{ url_for('main.register_organization') }}">Create Organization</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

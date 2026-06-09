@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{% if mode == "new" %}Add Frame{% else %}Edit Frame{% endif %} | Frame Inventory{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <h1>{% if mode == "new" %}Add Frame{% else %}Edit Frame{% endif %}</h1>
+        <p>{% if mode == "new" %}Create a new inventory record.{% else %}Update frame details and stock quantity.{% endif %}</p>
+    </div>
+</section>
+
+<form class="form-panel" method="post">
+    <label>
+        <span>Frame ID</span>
+        <input name="frame_id" maxlength="4" value="{{ frame.frame_id }}" {% if mode == "edit" %}readonly{% endif %} required>
+    </label>
+    <label>
+        <span>Manufacturer</span>
+        <input name="manufacturer" value="{{ frame.manufacturer }}" required>
+    </label>
+    <label>
+        <span>Model</span>
+        <input name="model" value="{{ frame.model }}" required>
+    </label>
+    <label>
+        <span>Size-Dbl-Temple</span>
+        <input name="size" value="{{ frame.size }}" placeholder="52-18-140" required>
+    </label>
+    <label>
+        <span>Color</span>
+        <input name="color" value="{{ frame.color }}" required>
+    </label>
+    <label>
+        <span>Price</span>
+        <input name="price" type="number" min="0" step="0.01" value="{{ frame.price }}" required>
+    </label>
+    <label>
+        <span>Quantity</span>
+        <input name="quantity" type="number" min="0" step="1" value="{{ frame.quantity }}" required>
+    </label>
+    <div class="form-actions">
+        <button class="button primary" type="submit">{% if mode == "new" %}Add Frame{% else %}Save Changes{% endif %}</button>
+        <a class="button quiet" href="{{ url_for('main.inventory') }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

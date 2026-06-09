@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Frame Inventory{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Current inventory, sales activity, and stock alerts.</p>
+    </div>
+    {% if current_user.role in ["admin", "staff"] %}
+        <a class="button primary" href="{{ url_for('main.create_frame') }}">Add Frame</a>
+    {% endif %}
+</section>
+
+<section class="metric-grid">
+    <article class="metric">
+        <span>Frame Types</span>
+        <strong>{{ summary.frame_types }}</strong>
+    </article>
+    <article class="metric">
+        <span>Total Units</span>
+        <strong>{{ summary.total_units }}</strong>
+    </article>
+    <article class="metric">
+        <span>Inventory Value</span>
+        <strong>${{ "%.2f"|format(summary.inventory_value) }}</strong>
+    </article>
+    <article class="metric alert">
+        <span>Low Stock</span>
+        <strong>{{ summary.low_stock_count }}</strong>
+    </article>
+    <article class="metric">
+        <span>Units Sold</span>
+        <strong>{{ summary.units_sold }}</strong>
+    </article>
+    <article class="metric">
+        <span>Revenue</span>
+        <strong>${{ "%.2f"|format(summary.revenue) }}</strong>
+    </article>
+</section>
+
+<section class="split-layout">
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Low Stock</h2>
+            <a href="{{ url_for('main.inventory', low_stock='1') }}">View all</a>
+        </div>
+        {% if summary.low_stock %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Frame ID</th>
+                        <th>Frame</th>
+                        <th class="number">Qty</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for frame in summary.low_stock %}
+                        <tr>
+                            <td>{{ frame.frame_id }}</td>
+                            <td>{{ frame.manufacturer }} {{ frame.model }}</td>
+                            <td class="number">{{ frame.quantity }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty-state">No low-stock frames.</p>
+        {% endif %}
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Best Sellers</h2>
+            <a href="{{ url_for('main.reports') }}">Reports</a>
+        </div>
+        {% if summary.best_sellers %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Frame ID</th>
+                        <th>Frame</th>
+                        <th class="number">Sold</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for frame in summary.best_sellers %}
+                        <tr>
+                            <td>{{ frame.frame_id }}</td>
+                            <td>{{ frame.manufacturer }} {{ frame.model }}</td>
+                            <td class="number">{{ frame.sold }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty-state">No sales recorded yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

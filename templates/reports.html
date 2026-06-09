@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Reports | Frame Inventory{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <h1>Reports</h1>
+        <p>Sales totals, inventory value, and top frame activity.</p>
+    </div>
+</section>
+
+<section class="metric-grid">
+    <article class="metric">
+        <span>Revenue</span>
+        <strong>${{ "%.2f"|format(summary.revenue) }}</strong>
+    </article>
+    <article class="metric">
+        <span>Units Sold</span>
+        <strong>{{ summary.units_sold }}</strong>
+    </article>
+    <article class="metric">
+        <span>Inventory Value</span>
+        <strong>${{ "%.2f"|format(summary.inventory_value) }}</strong>
+    </article>
+    <article class="metric alert">
+        <span>Low Stock</span>
+        <strong>{{ summary.low_stock_count }}</strong>
+    </article>
+</section>
+
+<section class="panel report-section">
+    <div class="panel-header">
+        <h2>Manufacturer Sales Summary</h2>
+    </div>
+    {% if manufacturer_sales_summary %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Manufacturer</th>
+                        <th class="number">Frame Types</th>
+                        <th class="number">Units Sold</th>
+                        <th class="number">Avg Sale Price</th>
+                        <th class="number">Sales Revenue</th>
+                        <th class="number">Price Total</th>
+                        <th class="number">Difference</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for manufacturer in manufacturer_sales_summary %}
+                        <tr>
+                            <td>{{ manufacturer.manufacturer }}</td>
+                            <td class="number">{{ manufacturer.frame_types }}</td>
+                            <td class="number">{{ manufacturer.units_sold }}</td>
+                            <td class="number">${{ "%.2f"|format(manufacturer.average_sale_price) }}</td>
+                            <td class="number">${{ "%.2f"|format(manufacturer.sales_revenue) }}</td>
+                            <td class="number">${{ "%.2f"|format(manufacturer.frame_price_total) }}</td>
+                            <td class="number {% if manufacturer.revenue_difference < 0 %}low{% endif %}">${{ "%.2f"|format(manufacturer.revenue_difference) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No manufacturers available.</p>
+    {% endif %}
+</section>
+
+<section class="panel report-section">
+    <div class="panel-header">
+        <h2>Sales Performance</h2>
+    </div>
+    {% if sales_performance.daily %}
+        <div class="performance-highlights">
+            <article class="highlight">
+                <span>Best Selling Day</span>
+                <strong>{{ sales_performance.best_day.period }}</strong>
+                <small>${{ "%.2f"|format(sales_performance.best_day.revenue) }} · {{ sales_performance.best_day.units_sold }} units</small>
+            </article>
+            <article class="highlight">
+                <span>Worst Selling Day</span>
+                <strong>{{ sales_performance.worst_day.period }}</strong>
+                <small>${{ "%.2f"|format(sales_performance.worst_day.revenue) }} · {{ sales_performance.worst_day.units_sold }} units</small>
+            </article>
+        </div>
+
+        <div class="performance-grid">
+            <div>
+                <h3>Revenue by Day</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th class="number">Units Sold</th>
+                                <th class="number">Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in sales_performance.daily %}
+                                <tr>
+                                    <td>{{ row.period }}</td>
+                                    <td class="number">{{ row.units_sold }}</td>
+                                    <td class="number">${{ "%.2f"|format(row.revenue) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div>
+                <h3>Revenue by Week</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Week Starting</th>
+                                <th class="number">Units Sold</th>
+                                <th class="number">Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in sales_performance.weekly %}
+                                <tr>
+                                    <td>{{ row.period }}</td>
+                                    <td class="number">{{ row.units_sold }}</td>
+                                    <td class="number">${{ "%.2f"|format(row.revenue) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div>
+                <h3>Revenue by Month</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th class="number">Units Sold</th>
+                                <th class="number">Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in sales_performance.monthly %}
+                                <tr>
+                                    <td>{{ row.period.strftime("%Y-%m") }}</td>
+                                    <td class="number">{{ row.units_sold }}</td>
+                                    <td class="number">${{ "%.2f"|format(row.revenue) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <p class="empty-state">No sales data yet.</p>
+    {% endif %}
+</section>
+
+<section class="panel report-section">
+    <div class="panel-header">
+        <h2>Sales Records</h2>
+    </div>
+    {% if sales %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Frame ID</th>
+                        <th>Frame</th>
+                        <th class="number">Sale Price</th>
+                        <th class="number">Units Sold</th>
+                        <th class="number">Sales Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                        <tr>
+                            <td>{{ sale.frame_id }}</td>
+                            <td>{{ sale.manufacturer }} {{ sale.model }}</td>
+                            <td class="number">${{ "%.2f"|format(sale.sale_price) }}</td>
+                            <td class="number">{{ sale.quantity }}</td>
+                            <td class="number">${{ "%.2f"|format(sale.total) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No sales recorded yet.</p>
+    {% endif %}
+</section>
+
+<section class="split-layout">
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Top Sellers</h2>
+        </div>
+        {% if summary.best_sellers %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Frame</th>
+                        <th class="number">Sold</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for frame in summary.best_sellers %}
+                        <tr>
+                            <td>{{ frame.frame_id }} - {{ frame.manufacturer }} {{ frame.model }}</td>
+                            <td class="number">{{ frame.sold }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty-state">No sales data yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Low Stock</h2>
+        </div>
+        {% if summary.low_stock %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Frame</th>
+                        <th class="number">Qty</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for frame in summary.low_stock %}
+                        <tr>
+                            <td>{{ frame.frame_id }} - {{ frame.manufacturer }} {{ frame.model }}</td>
+                            <td class="number">{{ frame.quantity }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty-state">No low-stock frames.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

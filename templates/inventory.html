@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory | Frame Inventory{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <h1>Inventory</h1>
+        <p>Search, add, edit, and remove frame records.</p>
+    </div>
+    {% if current_user.role in ["admin", "staff"] %}
+        <a class="button primary" href="{{ url_for('main.create_frame') }}">Add Frame</a>
+    {% endif %}
+</section>
+
+<form class="toolbar" method="get" action="{{ url_for('main.inventory') }}">
+    <label class="search-field">
+        <span>Search</span>
+        <input type="search" name="search" value="{{ search }}" placeholder="ID, manufacturer, model, color">
+    </label>
+    <label class="check-field">
+        <input type="checkbox" name="low_stock" value="1" {% if low_stock_only %}checked{% endif %}>
+        Low stock only
+    </label>
+    <button class="button" type="submit">Apply</button>
+    <a class="button quiet" href="{{ url_for('main.inventory') }}">Reset</a>
+</form>
+
+<section class="panel">
+    {% if frames %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Frame ID</th>
+                        <th>Manufacturer</th>
+                        <th>Model</th>
+                        <th>Size</th>
+                        <th>Color</th>
+                        <th class="number">Price</th>
+                        <th class="number">Qty</th>
+                        <th class="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for frame in frames %}
+                        <tr>
+                            <td>{{ frame.frame_id }}</td>
+                            <td>{{ frame.manufacturer }}</td>
+                            <td>{{ frame.model }}</td>
+                            <td>{{ frame.size }}</td>
+                            <td>{{ frame.color }}</td>
+                            <td class="number">${{ "%.2f"|format(frame.price) }}</td>
+                            <td class="number {% if frame.quantity <= low_stock_limit %}low{% endif %}">{{ frame.quantity }}</td>
+                            <td class="actions">
+                                {% if current_user.role in ["admin", "staff"] %}
+                                    <a class="button small" href="{{ url_for('main.edit_frame', frame_id=frame.frame_id) }}">Edit</a>
+                                {% endif %}
+                                {% if current_user.role == "admin" %}
+                                    <form method="post" action="{{ url_for('main.delete_frame', frame_id=frame.frame_id) }}" data-confirm="Delete frame {{ frame.frame_id }}?">
+                                        <button class="button small danger" type="submit">Delete</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No frames match this view.</p>
+    {% endif %}
+</section>
+{% endblock %}

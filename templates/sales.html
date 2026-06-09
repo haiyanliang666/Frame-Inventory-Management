@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Sales | Frame Inventory{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <h1>Sales</h1>
+        <p>Record sales and review recent transactions.</p>
+    </div>
+</section>
+
+{% if current_user.role in ["admin", "staff"] %}
+    <form class="form-panel compact" method="post">
+        <label>
+            <span>Frame ID</span>
+            <select name="frame_id" required>
+                <option value="">Select a frame</option>
+                {% for frame in frames %}
+                    <option value="{{ frame.frame_id }}">{{ frame.frame_id }} - {{ frame.manufacturer }} {{ frame.model }} ({{ frame.quantity }} available)</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            <span>Quantity Sold</span>
+            <input name="quantity" type="number" min="1" step="1" required>
+        </label>
+        <label>
+            <span>Sale Price</span>
+            <input name="sale_price" type="number" min="0" step="0.01" required>
+        </label>
+        <div class="form-actions">
+            <button class="button primary" type="submit">Record Sale</button>
+        </div>
+    </form>
+{% endif %}
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Sales Records</h2>
+    </div>
+    {% if sales %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Frame ID</th>
+                        <th>Frame</th>
+                        <th class="number">Qty</th>
+                        <th class="number">Frame Price</th>
+                        <th class="number">Sale Price</th>
+                        <th class="number">Price Total</th>
+                        <th class="number">Sales Revenue</th>
+                        <th class="number">Difference</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                        <tr>
+                            <td>{{ sale.sale_date.strftime("%Y-%m-%d %H:%M") }}</td>
+                            <td>{{ sale.frame_id }}</td>
+                            <td>{{ sale.manufacturer }} {{ sale.model }}</td>
+                            <td class="number">{{ sale.quantity }}</td>
+                            <td class="number">${{ "%.2f"|format(sale.frame_price) }}</td>
+                            <td class="number">${{ "%.2f"|format(sale.sale_price) }}</td>
+                            <td class="number">${{ "%.2f"|format(sale.frame_price_total) }}</td>
+                            <td class="number">${{ "%.2f"|format(sale.total) }}</td>
+                            <td class="number {% if sale.revenue_difference < 0 %}low{% endif %}">${{ "%.2f"|format(sale.revenue_difference) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No sales recorded yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

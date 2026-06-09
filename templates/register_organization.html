@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Create Organization | Frame Inventory{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+    <form class="form-panel auth-panel" method="post">
+        <div>
+            <h1>Create Organization</h1>
+            <p>Start a separate tenant with its own admin, inventory, sales, and reports.</p>
+        </div>
+        <label>
+            <span>Organization Name</span>
+            <input name="org_name" required>
+        </label>
+        <label>
+            <span>Admin Email</span>
+            <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label>
+            <span>Admin Password</span>
+            <input name="password" type="password" minlength="6" autocomplete="new-password" required>
+        </label>
+        <div class="form-actions">
+            <button class="button primary" type="submit">Create Organization</button>
+            <a class="button quiet" href="{{ url_for('main.login') }}">Back to Login</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

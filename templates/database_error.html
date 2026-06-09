@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Database Unavailable | Frame Inventory{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <h1>Database Unavailable</h1>
+    </div>
+    <p class="empty-state">
+        The app could not connect to PostgreSQL. Check your internet connection, Neon project status, and DATABASE_URL, then refresh the page.
+    </p>
+    <p class="empty-state">
+        If Neon was sleeping or temporarily unreachable, waiting a few seconds and refreshing usually fixes it.
+    </p>
+</section>
+{% endblock %}
